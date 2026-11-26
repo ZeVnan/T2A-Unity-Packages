@@ -1,0 +1,17 @@
+{
+  "name": "com.t2a.build-versioning",
+  "version": "1.0.0",
+  "displayName": "T2A Build Versioning",
+  "description": "Computes every player build's version from the project's git history (X.Y.Z with -alpha.N / -beta.N channels), builds it through alpha, beta or release, and records each build in a profile asset committed with the project. No hand-typed versions.",
+  "unity": "2021.3",
+  "author": {
+    "name": "T2A"
+  },
+  "keywords": [
+    "build",
+    "version",
+    "versioning",
+    "semver",
+    "git"
+  ]
+}

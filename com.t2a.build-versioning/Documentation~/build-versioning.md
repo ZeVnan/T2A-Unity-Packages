@@ -40,18 +40,26 @@ Packages/com.t2a.build-versioning/
         manual.md                       user manual (section 13)
     Editor/
         T2A.BuildVersioning.Editor.asmdef   Editor only
+        BuildVersion.cs                     value types: BuildVersion, BuildChannel, BuildRecord, ChangeSnapshot, VersionDecision, ...
         BuildVersioningProfile.cs           ScriptableObject type (data model, section 3)
         VersionCalculator.cs                pure version rules (section 5)
-        GitClient.cs                        git process calls (section 6)
-        ChangeSnapshot.cs                   what changed since a build, gathered through GitClient
-        VersionedBuildRunner.cs             build flow and public build API (section 7)
+        GitClient.cs                        git process calls (section 6.1)
+        ChangeDetector.cs                   builds a ChangeSnapshot through GitClient (section 6.2)
+        PathMatcher.cs                      ignored-path matching for ls-tree output
+        ProjectSettingsVersionLines.cs      Player Settings without the tool's own version lines (section 6.2)
+        PlayerVersionWriter.cs              the only writer of the version into Player Settings
+        VersionedBuildRunner.cs             build flow and public API (section 7)
+        BuildArtifacts.cs                   manifest, patch and untracked files next to a build (section 7.1)
         BuildGuard.cs                       IPreprocessBuildWithReport / IPostprocessBuildWithReport (section 7.3)
         EditorVersionSync.cs                keeps the Editor version at X.Y.Z-editor (section 7.2)
+        BuildPlatforms.cs                   platform availability and this machine's pick (section 7.6)
+        BuildCleaner.cs                     output disk usage and Clean old builds (section 8)
         CommandLineBuild.cs                 batch-mode entry point (section 7.4)
         BuildVersioningWindow.cs            Editor window (section 8)
     Tests/Editor/
         T2A.BuildVersioning.Editor.Tests.asmdef
         VersionCalculatorTests.cs
+        ChangeDetectionHelperTests.cs       version-line stripping, path matching, version parsing
 ```
 
 - Namespace `T2A.BuildVersioning`. No reference to any assembly of the host project, and no other package dependency.
@@ -73,9 +81,11 @@ BuildVersioningProfile : ScriptableObject
     int                 currentPhaseIndex        // Y = phases[currentPhaseIndex].minor
 
     // Rules
-    List<string>        exemptTagKeywords        // default: TDD, GDD, Plan, Cheat, Tool, Build
+    List<string>        exemptTagKeywords        // default: TDD, GDD, Plan, Cheat, Tool, Refactor, Build
     List<string>        ignoredPaths             // git pathspecs left out of change detection; the profile's own path is always added
+    List<BuildPlatformEntry> platforms           // default: PC (Windows) → StandaloneWindows64, Android, iOS
     ChannelConfig       alpha, beta, release
+    int                 keepBuildsPerChannel     // default 3: Clean old builds keeps this many build folders per channel
     string              outputPathPattern        // default "Builds/{version}"
     OutsideBuildMode    outsideBuildMode         // default AutoVersion (section 7.3)
     bool                syncEditorVersion        // default true (section 7.2)
@@ -87,6 +97,10 @@ BuildVersioningProfile : ScriptableObject
 [Serializable] PhaseEntry
     string name          // "M3 — Combat & Defense Depth"
     int    minor         // Y for this phase; several phases may share one Y
+
+[Serializable] BuildPlatformEntry
+    string      name     // "PC (Windows)"
+    BuildTarget target
 
 [Serializable] ChannelConfig
     string       suffix                  // "alpha", "beta", "" for release
@@ -104,6 +118,9 @@ BuildVersioningProfile : ScriptableObject
     string  localChangeHash      // section 6.2; empty when the working tree was clean
     string  builtAtUtc
     BuildTarget target
+    float   durationSeconds      // build time; 0 for a seeded record
+    long    sizeBytes            // the build folder's size when made; 0 for a seeded record
+    string  unityVersion         // the Editor that made it; empty for a seeded record
 ```
 
 **Why one asset in the project.** The history must travel with the code it describes: whoever checks out a commit gets the history up to it. Keeping it out of the package keeps the package identical across projects. Git tags were rejected: they live outside the tree and are easy to forget to push.
@@ -127,7 +144,7 @@ N counts per channel within one X.Y.Z: `0.3.1-alpha.3` and `0.3.1-beta.1` can bo
 
 ### Exempt commits
 
-A commit is exempt when the tag at the start of its subject line — the text inside a leading `[...]` — contains one of `exemptTagKeywords`, case-insensitive. Defaults: `TDD`, `GDD`, `Plan`, `Cheat`, `Tool`, `Build`. So `[TDD] …`, `[GDD & TDD] …`, `[Plan] …`, `[Cheat] …`, `[Tool] … #2: …` and `[Build] …` are exempt; `[Phase 3] …` and `[Fix] …` are not. A subject with no leading tag is not exempt. Merge commits are skipped; the commits they bring in are judged on their own.
+A commit is exempt when the tag at the start of its subject line — the text inside a leading `[...]` — contains one of `exemptTagKeywords`, case-insensitive. Defaults: `TDD`, `GDD`, `Plan`, `Cheat`, `Tool`, `Refactor`, `Build`. So `[TDD] …`, `[GDD & TDD] …`, `[Plan] …`, `[Cheat] …`, `[Tool] … #2: …`, `[Refactor] …` and `[Build] …` are exempt; `[Phase 3] …` and `[Fix] …` are not. A subject with no leading tag is not exempt. Merge commits are skipped; the commits they bring in are judged on their own.
 
 ### Channels
 
@@ -160,13 +177,13 @@ VersionDecision Calculate(profile, channel, snapshot)
 
 Let `last` be the newest record of any channel, and `X`, `Y` the profile's current values.
 
-1. **No history, or X or Y differ from `last`'s** → `X.Y.0`, N = 1.
+1. **No history** → `X.Y.0`, N = 1. **X or Y differ from `last`'s** → Z = the highest Z already built for this X.Y + 1, or 0 when none; N = 1. Coming back to an X.Y built before never reuses its Z.
 2. **Gameplay change** — `snapshot.contentFingerprint ≠ last.contentFingerprint` and either `lastBuildIsAncestor` is false or some subject in `subjectsSinceLastBuild` is not exempt → Z = `last.patch + 1`, N = 1.
 3. **Otherwise Z stays** at `last.patch`. Then, among records with this X.Y.Z and this channel:
    - none → N = 1;
    - the newest has the same `contentFingerprint` and `localChangeHash` → the same version again (an identical rebuild);
    - otherwise → N = highest N + 1.
-4. **Released versions are closed.** If a release record exists for the resulting X.Y.Z and the content differs from it, Z is raised once more and N = 1. A release never shares its X.Y.Z with different content, and no prerelease follows its own release.
+4. **Released versions are closed.** If a release record exists for the resulting X.Y.Z, only a release with the very same content reuses it; any other build — a release with other content, or any alpha or beta — raises Z once more with N = 1. A release never shares its X.Y.Z with different content, and no prerelease follows its own release.
 5. **Release channel:** a non-empty `localChangeHash` blocks the build. A release of an X.Y.Z already released with the same content is the same version again.
 
 Resulting cases:
@@ -231,7 +248,7 @@ Two builds have the same code exactly when both values match.
 
 The output folder sits under `Builds/`, already ignored by the project's `.gitignore`; only the profile and Player Settings are committed.
 
-**Public API**, for build scripts and CI: `VersionedBuildRunner.Build(Channel channel, BuildTarget target = active, string outputPath = null)` runs the same steps and returns the decision and the `BuildReport`. `VersionedBuildRunner.Preview(Channel channel)` returns the decision without building.
+**Public API**, for build scripts and CI: `VersionedBuildRunner.Build(BuildChannel channel)` and `Build(channel, target, outputPath)` run the same steps and return the decision and the `BuildReport`. `VersionedBuildRunner.Preview(channel)` returns the decision without building. `VersionedBuildRunner.SeedHistory(version)` starts an empty history at a hand-made version, tied to the current state (section 12).
 
 ### 7.2 Editor version — `EditorVersionSync`
 
@@ -240,7 +257,7 @@ Player Settings' `bundleVersion` is what `Application.version` returns in the Ed
 - when X or the phase changes in the window;
 - on Editor load, if it differs (another machine's history arrived through a pull).
 
-An Editor version never matches a built one (builds end in `-alpha.N`, `-beta.N` or nothing), so an Editor session can't join a build by accident, yet it still tells which version the work continues from. These writes are left out of change detection (section 6.2). `syncEditorVersion` turns it off for a project that wants Player Settings left alone.
+An Editor version never matches a built one (builds end in `-alpha.N`, `-beta.N` or nothing), so an Editor session can't join a build by accident, yet it still tells which version the work continues from. Each change is saved at once, so the committed Player Settings carry the Editor version. These writes are left out of change detection (section 6.2). `syncEditorVersion` turns it off for a project that wants Player Settings left alone.
 
 ### 7.3 Builds started elsewhere — `BuildGuard`
 
@@ -252,7 +269,7 @@ An `IPreprocessBuildWithReport` / `IPostprocessBuildWithReport` pair that catche
 | `Block` | The build fails with "Build through Window > T2A > Build Versioning" |
 | `Off` | The tool does nothing for that build (the version in Player Settings goes out as it is) |
 
-With the default, no path produces a build with a hand-typed or stale version.
+With the default, no path produces a build with a hand-typed or stale version. An outside build is recorded once it is over (assets aren't saved mid-build): reaching the postprocess step marks it as finished; otherwise only the Editor version is put back.
 
 ### 7.4 Command line — `CommandLineBuild`
 
@@ -262,7 +279,11 @@ With the default, no path produces a build with a hand-typed or stale version.
 
 Stores reject an upload whose integer build number isn't higher than the last. With `syncPlatformBuildNumbers` on, each build sets `PlayerSettings.Android.bundleVersionCode` and `PlayerSettings.iOS.buildNumber` to the history's record count + 1, which only grows. Other targets ignore them.
 
-### 7.6 Two machines (conflicts)
+### 7.6 Platforms
+
+The profile lists the platforms the window offers (`platforms`), so each project names its own. The window builds the one picked in its Platform dropdown; the pick is stored in `UserSettings` through `EditorUserSettings`, per machine and never committed, so choosing a platform doesn't change the repository. A platform whose Build Support module isn't installed (`BuildPipeline.IsBuildTargetSupported`) shows as "not available" and can't be built. Building a platform other than the active one lets `BuildPipeline.BuildPlayer` switch the Editor to it first. `VersionedBuildRunner.Build(channel)` builds the picked platform; `Build(channel, target, outputPath)` takes any target.
+
+### 7.7 Two machines (conflicts)
 
 Two people building from the same history both append a record and will conflict on the profile when they merge. With a small team this is resolved by hand (keep both records, sorted by time); the window warns when the newest record's commit isn't an ancestor of HEAD.
 
@@ -270,14 +291,23 @@ Two people building from the same history both append a record and will conflict
 
 ## 8. Window — `Window > T2A > Build Versioning`
 
-- **Profile:** the asset in use, or a Create button when there is none; an error when there are several.
-- **Version:** X (with a confirmation before raising it), the phase dropdown and its Y.
-- **Next build:** for each channel, the version it would get and the reason ("gameplay commits since 0.3.1-alpha.2", "local changes only", "identical to 0.3.1-beta.1"); Release is disabled while there are local changes.
-- **Since the last build:** commit subjects with exempt ones marked, and the changed paths.
-- **Build Alpha / Build Beta / Build Release** buttons.
-- **History:** version, channel, commit (short), date, newest first; copy commit hash.
-- **Warnings:** git missing, not a repository, history ahead of HEAD (section 7.6).
-- **Help:** every field and button carries a tooltip stating its rule in one line (e.g. X: "Raise only for a very large change; resets nothing else"); a collapsible "How versions are computed" box shows the section 5 table; a Manual button opens `Documentation~/manual.md`. Each next-build reason links to the rule it came from.
+Grouped into regions so nothing important needs scrolling. Wide windows show two columns; narrow ones stack them.
+
+- **Toolbar:** Refresh, select the profile, open the manual. A Create Profile button replaces everything when there is no profile; an error when there are several.
+- **Status bar**, across the full width right under the toolbar, so where things stand is the first thing in view: one tile each for the branch (HEAD commit, ahead/behind its upstream as of the last fetch — orange when behind), the last build (version, commit, date), the Editor version, the working tree (clean in green, uncommitted in orange) and the commits since the last build.
+- **Warnings under it**, each with its fix: the branch is behind its upstream (pull first: another machine may have recorded versions); the profile holds build records HEAD's committed profile doesn't (commit it, with a Copy message button for `[Build] <version>`).
+- **Left column (40%)**
+  - **Version source** (what you choose): X (with a confirmation before raising it); Y as a read-only value followed by the phase dropdown it comes from; the platform (section 7.6) with, for Android and iOS, the store build number the next build gets; the enabled scene count (list in the tooltip, Edit opens Build Settings; none enabled disables building); the output folder (the pattern's fixed part, e.g. `Builds/`) with Open, its size on disk, and **Clean old builds…** — deletes the folders of all but the newest `keepBuildsPerChannel` builds of each channel, after a confirmation; only folders resolved from history records are touched, and the records stay.
+  - **Next build** (the result): one card per channel, side by side, equal width and as tall as the longest reason so the Build buttons line up — the version it would get, the build configuration for the picked platform (Development or not, Mono or IL2CPP, extra defines), the reason, and its Build button. Release is disabled while there are local changes; every Build button is disabled when the platform isn't available.
+  - **Start history**, only while the history is empty.
+- **Information panel (60%)**, filling the rest of the window: a tab bar, then the tab's content.
+  - **Changes:** commit subjects since the last build, each marked *exempt* or *counts*; the changed files that count, and those left out (the profile, Player Settings, ignored paths) — the place to spot a file worth adding to `ignoredPaths`.
+  - **History:** version (orange when made by another Unity version, shown in the tooltip), platform, commit (short), date, size, build time, newest first; Open (the build's folder, resolved from the output pattern; disabled when it isn't on this machine) and Copy (commit hash).
+  - **Rules:** the section 5 rules in short.
+  - **Settings:** every profile field except X, the phase and the history.
+- **After a build:** the result dialog offers Open folder.
+- **Warnings:** git missing, not a repository, history ahead of HEAD (section 7.7).
+- **Help:** every field and button carries a tooltip stating its rule in one line; the Rules tab shows the rules; the Manual button opens `Documentation~/manual.md`; each card states the reason for its version.
 
 ---
 
@@ -325,7 +355,7 @@ All three tags are exempt, so the tool's own commits never raise Z.
 
 1. Add the package as an embedded package (it already sits in `Packages/`); `manifest.json` needs no entry.
 2. Create `Assets/Settings/BuildVersioningProfile.asset`; X = 0; phases M0…M10 with Y = their milestone number, M2.5 sharing Y = 2 with M2; current phase as in the roadmap.
-3. Seed the history with one alpha record for the last hand-made version, `0.2.14-alpha.1` at the current commit, so the first computed build continues from it (`0.2.15-alpha.1` after a gameplay commit) instead of restarting at Z = 0. The Editor version then syncs itself to `0.2.14-editor`.
+3. Seed the history (window: Start history, or `SeedHistory`) with one alpha record for the last hand-made version, `0.2.14-alpha.1` at the current commit, so the first computed build continues from it (`0.2.15-alpha.1` after a gameplay commit) instead of restarting at Z = 0. The Editor version then syncs itself to `0.2.14-editor`.
 
 ---
 
