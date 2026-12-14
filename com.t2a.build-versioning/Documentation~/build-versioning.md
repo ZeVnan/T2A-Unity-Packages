@@ -354,7 +354,7 @@ All three tags are exempt, so the tool's own commits never raise Z.
 ## 12. Setup in this project
 
 1. Add the package as an embedded package (it already sits in `Packages/`); `manifest.json` needs no entry.
-2. Create `Assets/Settings/BuildVersioningProfile.asset`; X = 0; phases M0…M10 with Y = their milestone number, M2.5 sharing Y = 2 with M2; current phase as in the roadmap.
+2. Create `Assets/Settings/BuildVersioningProfile.asset`; X = 0; phases M0…M10 with Y = their milestone number, M2.5 sharing Y = 2 with M2 and M3.5 sharing Y = 3 with M3; current phase as in the roadmap.
 3. Seed the history (window: Start history, or `SeedHistory`) with one alpha record for the last hand-made version, `0.2.14-alpha.1` at the current commit, so the first computed build continues from it (`0.2.15-alpha.1` after a gameplay commit) instead of restarting at Z = 0. The Editor version then syncs itself to `0.2.14-editor`.
 
 ---
