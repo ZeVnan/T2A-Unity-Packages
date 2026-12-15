@@ -1,0 +1,16 @@
+{
+    "name": "T2A.Audio.Samples",
+    "rootNamespace": "T2A.Audio.Samples",
+    "references": [
+        "T2A.Audio"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
