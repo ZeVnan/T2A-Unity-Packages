@@ -5,7 +5,7 @@ using UnityEngine;
 namespace T2A.Audio
 {
     // An on-screen overlay of what audio is doing: budget use, voices per layer, steals and rejects, and every
-    // registered loop with who started it. Put it next to the AudioOutputView; toggle with Visible or AudioCheats.
+    // registered loop with who started it. Put it next to the AudioOutput; toggle with Visible or AudioCheats.
     public class AudioDebugView : MonoBehaviour
     {
         public static bool Visible { get; set; }
@@ -28,7 +28,7 @@ namespace T2A.Audio
 
         protected virtual void OnGUI()
         {
-            AudioOutputView output = AudioOutputView.Current;
+            AudioOutput output = AudioOutput.Current;
             if (!Visible || output == null)
             {
                 return;
@@ -47,7 +47,7 @@ namespace T2A.Audio
         }
 
         // Budget, steals/rejects and one line per layer; shared with AudioCheats.Status.
-        public static void AppendStatus(StringBuilder builder, AudioOutputView output)
+        public static void AppendStatus(StringBuilder builder, AudioOutput output)
         {
             AudioMixSettings settings = output.Settings;
             int budget = settings.VoiceBudget;
@@ -125,7 +125,7 @@ namespace T2A.Audio
         }
 
         // Every registered loop, its distance and its owner; shared with AudioCheats.Loops.
-        public static void AppendLoops(StringBuilder builder, AudioOutputView output, int maxRows = 20)
+        public static void AppendLoops(StringBuilder builder, AudioOutput output, int maxRows = 20)
         {
             builder.AppendLine("Loops:");
             Vector3 listenerPosition = output.ListenerPosition;

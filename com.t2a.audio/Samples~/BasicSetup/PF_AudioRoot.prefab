@@ -44,7 +44,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe955ca6056e2d74d87799dd6e7cbda4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: T2A.Audio::T2A.Audio.AudioOutputView
+  m_EditorClassIdentifier: T2A.Audio::T2A.Audio.AudioOutput
   audioMixSettings: {fileID: 11400000, guid: 5489480dff3c10044b5239296077cd55, type: 2}
   drawGizmos: 1
 --- !u!114 &3704069735419766773

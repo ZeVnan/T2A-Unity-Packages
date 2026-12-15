@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 
 namespace T2A.Audio
 {
-    public class AudioOutputViewTests
+    public class AudioOutputTests
     {
         private readonly List<Object> created = new List<Object>();
         private AudioChannel channel;
@@ -16,7 +16,7 @@ namespace T2A.Audio
         private AudioLayer musicLayer;
         private AudioLayer alertLayer;
         private AudioClip clip;
-        private AudioOutputView output;
+        private AudioOutput output;
 
         #region Setup
 
@@ -37,7 +37,7 @@ namespace T2A.Audio
 
             var root = new GameObject("TestAudioRoot");
             root.SetActive(false);
-            output = root.AddComponent<AudioOutputView>();
+            output = root.AddComponent<AudioOutput>();
             output.ConfigureForTests(settings);
             root.SetActive(true);
             yield return null;

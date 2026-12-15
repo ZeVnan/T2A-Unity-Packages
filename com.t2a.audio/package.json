@@ -1,6 +1,6 @@
 {
   "name": "com.t2a.audio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "T2A Audio",
   "description": "Sound events as assets, played from anywhere through one static API on Unity's built-in audio: layers and volume channels defined as assets, a voice budget with per-event and per-layer caps and priority stealing, registered loops that go virtual out of range, crossfading slots, ducking, scene lifetime, player volume settings, and debug tools (overlay, monitor window, cheat backend, validators).",
   "unity": "6000.0",

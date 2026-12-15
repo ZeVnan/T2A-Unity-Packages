@@ -5,7 +5,7 @@ using UnityEngine.Audio;
 namespace T2A.Audio
 {
     // The project's audio setup: its layers, the Master channel, the voice budget and every tunable the
-    // package uses. Field values are only defaults; each project sets its own. Referenced by the AudioOutputView.
+    // package uses. Field values are only defaults; each project sets its own. Referenced by the AudioOutput.
     [CreateAssetMenu(fileName = "AudioMixSettings", menuName = "T2A/Audio/Audio Mix Settings")]
     public class AudioMixSettings : ScriptableObject
     {

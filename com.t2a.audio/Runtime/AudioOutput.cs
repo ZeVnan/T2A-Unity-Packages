@@ -10,7 +10,7 @@ namespace T2A.Audio
     // loops stay registered and are given voices by a periodic pass (nearest first). Survives scene loads; a
     // second copy (a scene loaded later) destroys itself. Code plays through SoundPlayer; a project may
     // derive this component to add its own wiring and react to sounds starting and ending.
-    public class AudioOutputView : MonoBehaviour
+    public class AudioOutput : MonoBehaviour
     {
         private sealed class LayerState
         {
@@ -29,7 +29,7 @@ namespace T2A.Audio
             public float Remaining;
         }
 
-        public static AudioOutputView Current { get; private set; }
+        public static AudioOutput Current { get; private set; }
 
         [SerializeField]
         private AudioMixSettings audioMixSettings;
@@ -85,7 +85,7 @@ namespace T2A.Audio
 
             if (audioMixSettings == null)
             {
-                Debug.LogError("[T2A Audio] AudioOutputView has no AudioMixSettings; audio is disabled.", this);
+                Debug.LogError("[T2A Audio] AudioOutput has no AudioMixSettings; audio is disabled.", this);
                 enabled = false;
                 return;
             }

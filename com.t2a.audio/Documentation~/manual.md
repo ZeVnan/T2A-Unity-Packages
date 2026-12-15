@@ -1,6 +1,6 @@
 # T2A Audio — Manual
 
-Version 1.0.0. Namespace `T2A.Audio`. Runtime assembly `T2A.Audio`, editor assembly `T2A.Audio.Editor`.
+Version 1.1.0. Namespace `T2A.Audio`. Runtime assembly `T2A.Audio`, editor assembly `T2A.Audio.Editor`.
 
 ## 1. Concepts
 
@@ -10,7 +10,7 @@ Version 1.0.0. Namespace `T2A.Audio`. Runtime assembly `T2A.Audio`, editor assem
 | `AudioLayer` | A category of events (Combat, Music, UI, ...): mixer group, volume channel, voice cap, ducking, default priority and lifetime. Stopped, paused and turned down as one. |
 | `AudioChannel` | One player-facing volume slider and mute toggle, saved in PlayerPrefs under its key. Several layers can share one channel. |
 | `AudioMixSettings` | The project's list of layers, the Master channel, the voice budget, the loop allocation interval and the Sound Definition name prefix. |
-| `AudioOutputView` | The scene component that owns the source pool and every playing instance. One per game; it survives scene loads. |
+| `AudioOutput` | The scene component that owns the source pool and every playing instance. One per game; it survives scene loads. |
 | `SoundPlayer` | The static API code calls. |
 | `SoundHandle` | One play of an event. Becomes invalid when the play ends, is stopped, or loses its voice. |
 | `SoundSlot` | A place that plays one 2D event at a time, with crossfade (music, one ambience bed). |
@@ -44,7 +44,7 @@ Every number the package uses is a field on an asset, and the package only suppl
 | `AudioChannel` | PlayerPrefs key, default volume (0.8) |
 | `SoundDefinition` | every per-event value in section 3 |
 | `AudioDebugView` | position, width, loop rows (20) |
-5. Add an `AudioOutputView` to a GameObject in the first scene that loads, and put the same object (as a prefab) in any scene you open directly in the editor. A second copy destroys itself.
+5. Add an `AudioOutput` to a GameObject in the first scene that loads, and put the same object (as a prefab) in any scene you open directly in the editor. A second copy destroys itself.
 6. Make sure each scene has one `AudioListener`. 3D distances are measured from it.
 
 ## 3. Authoring a Sound Definition
@@ -155,25 +155,25 @@ Debug mute and solo are separate from the player's settings and from `SetLayerVo
 
 | Type | Override |
 |---|---|
-| `AudioOutputView` | `Awake`, `OnDestroy`, `Update` (call base), `OnSoundStarted`, `OnSoundEnded` — e.g. a project subclass holding enum-to-layer bindings, or metrics. |
+| `AudioOutput` | `Awake`, `OnDestroy`, `Update` (call base), `OnSoundStarted`, `OnSoundEnded` — e.g. a project subclass holding enum-to-layer bindings, or metrics. |
 | `SoundDefinition` | `NextVolume`, `NextPitch`, `NextPlaylistGap`, `OnValidate` — e.g. pitch driven by game state. |
 | `SoundSlot` | `Set`, `Stop` — e.g. stingers or a cooldown between changes. |
 | `SoundEmitter` | `OnEnable`, `OnDisable`, `Play`, `Stop`. |
 | `AudioDebugView` | `OnGUI`; the static `AppendStatus`, `AppendLoops`, `OwnerLabel` build the same text for your own UI. |
 
-Read-only monitoring data for custom tools: `AudioOutputView.Current` → `Instances`, `EventLog`, `FreeVoiceCount`, `StealsPerSecond`, `RejectsPerSecond`, `GetLayerVolume`, `GetLayerDuck`, `IsLayerPaused`, `ListenerPosition`, `Settings`.
+Read-only monitoring data for custom tools: `AudioOutput.Current` → `Instances`, `EventLog`, `FreeVoiceCount`, `StealsPerSecond`, `RejectsPerSecond`, `GetLayerVolume`, `GetLayerDuck`, `IsLayerPaused`, `ListenerPosition`, `Settings`.
 
 ### Recommended project wrapper
 
-Keep game vocabulary out of the package: a project assembly can define its own layer and channel enums, a subclass of `AudioOutputView` that binds each enum value to its asset, and a static facade with enum overloads (`StopLayer(MyLayer.Combat)`, `SetVolume(MyChannel.Music, 0.5f)`), while events still play through `SoundPlayer`.
+Keep game vocabulary out of the package: a project assembly can define its own layer and channel enums, a subclass of `AudioOutput` that binds each enum value to its asset, and a static facade with enum overloads (`StopLayer(MyLayer.Combat)`, `SetVolume(MyChannel.Music, 0.5f)`), while events still play through `SoundPlayer`.
 
 ### Enter Play Mode without Domain Reload
 
-Every static (`AudioOutputView.Current`, the volume cache, the overlay toggle, the missing-root warning) resets at the start of each Play session, so the package works with Domain Reload turned off.
+Every static (`AudioOutput.Current`, the volume cache, the overlay toggle, the missing-root warning) resets at the start of each Play session, so the package works with Domain Reload turned off.
 
 ## 8. Networked games
 
-The package is local only: each peer plays its own sounds. Trigger sounds from replicated state or events on every peer, and skip them on a dedicated server or a headless build (no `AudioOutputView` there simply means every call is skipped, with one warning).
+The package is local only: each peer plays its own sounds. Trigger sounds from replicated state or events on every peer, and skip them on a dedicated server or a headless build (no `AudioOutput` there simply means every call is skipped, with one warning).
 
 ## 9. Tests
 

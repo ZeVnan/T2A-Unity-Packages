@@ -6,7 +6,7 @@ namespace T2A.Audio
 {
     // One play of an event, from its start until it ends or is stopped. A one-shot always holds a pooled
     // source; a loop may lose its source while out of range (virtual) and get one back later.
-    // Read-only outside the package: tools inspect it, AudioOutputView drives it.
+    // Read-only outside the package: tools inspect it, AudioOutput drives it.
     public sealed class SoundInstance
     {
         private readonly FadingValue handleVolume = new FadingValue(1f);

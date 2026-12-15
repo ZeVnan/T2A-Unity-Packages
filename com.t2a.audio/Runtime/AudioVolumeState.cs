@@ -37,7 +37,7 @@ namespace T2A.Audio
             Changed = null;
         }
 
-        // Called by AudioOutputView on start; before it, the package defaults are used.
+        // Called by AudioOutput on start; before it, the package defaults are used.
         public static void Configure(AudioMixSettings settings)
         {
             volumeCurveExponent = settings.VolumeCurveExponent;

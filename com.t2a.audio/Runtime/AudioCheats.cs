@@ -7,7 +7,7 @@ namespace T2A.Audio
     // asset name (case-insensitive) among the settings' layers, so a console can pass plain text.
     public static class AudioCheats
     {
-        private const string NoOutput = "No AudioOutputView in the scene.";
+        private const string NoOutput = "No AudioOutput in the scene.";
 
         public static string ToggleOverlay()
         {
@@ -17,7 +17,7 @@ namespace T2A.Audio
 
         public static string Status()
         {
-            AudioOutputView output = AudioOutputView.Current;
+            AudioOutput output = AudioOutput.Current;
             if (output == null)
             {
                 return NoOutput;
@@ -30,7 +30,7 @@ namespace T2A.Audio
 
         public static string Loops()
         {
-            AudioOutputView output = AudioOutputView.Current;
+            AudioOutput output = AudioOutput.Current;
             if (output == null)
             {
                 return NoOutput;
@@ -44,7 +44,7 @@ namespace T2A.Audio
         // "all" mutes every layer, "none" clears every debug mute and solo.
         public static string Mute(string layerName)
         {
-            AudioOutputView output = AudioOutputView.Current;
+            AudioOutput output = AudioOutput.Current;
             if (output == null)
             {
                 return NoOutput;
@@ -80,7 +80,7 @@ namespace T2A.Audio
         // "none" hears every layer again.
         public static string Solo(string layerName)
         {
-            AudioOutputView output = AudioOutputView.Current;
+            AudioOutput output = AudioOutput.Current;
             if (output == null)
             {
                 return NoOutput;
@@ -104,7 +104,7 @@ namespace T2A.Audio
 
         public static string StopAll()
         {
-            if (AudioOutputView.Current == null)
+            if (AudioOutput.Current == null)
             {
                 return NoOutput;
             }
@@ -116,7 +116,7 @@ namespace T2A.Audio
         // Names accepted by Mute and Solo, for a console's autocomplete.
         public static IEnumerable<string> LayerNames()
         {
-            AudioOutputView output = AudioOutputView.Current;
+            AudioOutput output = AudioOutput.Current;
             if (output == null)
             {
                 yield break;
@@ -131,7 +131,7 @@ namespace T2A.Audio
             }
         }
 
-        private static AudioLayer FindLayer(AudioOutputView output, string layerName)
+        private static AudioLayer FindLayer(AudioOutput output, string layerName)
         {
             foreach (AudioLayer layer in output.Settings.Layers)
             {
@@ -144,7 +144,7 @@ namespace T2A.Audio
             return null;
         }
 
-        private static string UnknownLayer(AudioOutputView output, string layerName)
+        private static string UnknownLayer(AudioOutput output, string layerName)
         {
             return $"Unknown layer '{layerName}'. Layers: {string.Join(", ", LayerNames())}.";
         }

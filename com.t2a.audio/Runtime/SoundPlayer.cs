@@ -7,7 +7,7 @@ namespace T2A.Audio
     // The one entry point for playing, stopping and turning down sound events, callable from anywhere.
     // A loop or playlist keeps playing until it is stopped through its handle, its event, its layer or StopAll
     // (SoundEmitter and SoundSlot do this for you). A negative fade means the event's own fade-out.
-    // The caller's file and line are recorded for the debug tools. Does nothing until an AudioOutputView exists.
+    // The caller's file and line are recorded for the debug tools. Does nothing until an AudioOutput exists.
     public static class SoundPlayer
     {
         private static bool missingWarned;
@@ -18,7 +18,7 @@ namespace T2A.Audio
         public static SoundHandle Play(SoundDefinition definition,
             [CallerFilePath] string callerPath = "", [CallerLineNumber] int callerLine = 0)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             return output != null
                 ? output.Play(definition, output.ListenerPosition, null, false, 0f, null, null, callerPath, callerLine)
                 : default;
@@ -28,7 +28,7 @@ namespace T2A.Audio
         public static SoundHandle PlayPanned(SoundDefinition definition, float pan,
             [CallerFilePath] string callerPath = "", [CallerLineNumber] int callerLine = 0)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             return output != null
                 ? output.Play(definition, output.ListenerPosition, null, false, Mathf.Clamp(pan, -1f, 1f), null, null, callerPath, callerLine)
                 : default;
@@ -38,7 +38,7 @@ namespace T2A.Audio
         public static SoundHandle Play(SoundDefinition definition, Vector3 position,
             [CallerFilePath] string callerPath = "", [CallerLineNumber] int callerLine = 0)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             return output != null
                 ? output.Play(definition, position, null, true, 0f, null, null, callerPath, callerLine)
                 : default;
@@ -48,7 +48,7 @@ namespace T2A.Audio
         public static SoundHandle Play(SoundDefinition definition, Transform follow,
             [CallerFilePath] string callerPath = "", [CallerLineNumber] int callerLine = 0)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             return output != null && follow != null
                 ? output.Play(definition, follow.position, follow, true, 0f, null, null, callerPath, callerLine)
                 : default;
@@ -57,7 +57,7 @@ namespace T2A.Audio
         // 3D when follow is set, otherwise 2D; the owner object or label is what the debug tools show.
         public static SoundHandle PlayOwned(SoundDefinition definition, Transform follow, Object ownerObject, string ownerLabel = null)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output == null)
             {
                 return default;
@@ -98,7 +98,7 @@ namespace T2A.Audio
         // Every playing instance of this event.
         public static void Stop(SoundDefinition definition, float fadeSeconds = -1f)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output != null)
             {
                 output.Stop(definition, fadeSeconds);
@@ -107,7 +107,7 @@ namespace T2A.Audio
 
         public static void StopLayer(AudioLayer layer, float fadeSeconds = -1f)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output != null)
             {
                 output.StopLayer(layer, fadeSeconds);
@@ -116,7 +116,7 @@ namespace T2A.Audio
 
         public static void StopAll(float fadeSeconds = -1f)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output != null)
             {
                 output.StopAll(fadeSeconds);
@@ -126,7 +126,7 @@ namespace T2A.Audio
         // A paused layer drops new one-shots; its loops resume where they were.
         public static void PauseLayer(AudioLayer layer)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output != null)
             {
                 output.SetLayerPaused(layer, true);
@@ -135,7 +135,7 @@ namespace T2A.Audio
 
         public static void ResumeLayer(AudioLayer layer)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output != null)
             {
                 output.SetLayerPaused(layer, false);
@@ -144,13 +144,13 @@ namespace T2A.Audio
 
         public static bool IsLayerPaused(AudioLayer layer)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             return output != null && output.IsLayerPaused(layer);
         }
 
         public static bool IsPlaying(SoundDefinition definition)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             return output != null && output.IsPlaying(definition);
         }
 
@@ -158,7 +158,7 @@ namespace T2A.Audio
         public static void GetActiveLoops(List<SoundDefinition> results)
         {
             results.Clear();
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output != null)
             {
                 output.GetActiveLoops(results);
@@ -172,7 +172,7 @@ namespace T2A.Audio
         // 0-1 on top of the event's own volume, for every instance of the event, now and later.
         public static void SetEventVolume(SoundDefinition definition, float volume, float fadeSeconds = 0f)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output != null)
             {
                 output.SetEventVolume(definition, volume, fadeSeconds);
@@ -181,14 +181,14 @@ namespace T2A.Audio
 
         public static float GetEventVolume(SoundDefinition definition)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             return output != null ? output.GetEventVolume(definition) : 1f;
         }
 
         // 0-1 for a whole layer, on top of the player's settings (e.g. music lowered during a dialog).
         public static void SetLayerVolume(AudioLayer layer, float volume, float fadeSeconds = 0f)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             if (output != null)
             {
                 output.SetLayerVolume(layer, volume, fadeSeconds);
@@ -197,7 +197,7 @@ namespace T2A.Audio
 
         public static float GetLayerVolume(AudioLayer layer)
         {
-            AudioOutputView output = Output;
+            AudioOutput output = Output;
             return output != null ? output.GetLayerVolume(layer) : 1f;
         }
 
@@ -209,15 +209,15 @@ namespace T2A.Audio
             missingWarned = false;
         }
 
-        private static AudioOutputView Output
+        private static AudioOutput Output
         {
             get
             {
-                AudioOutputView output = AudioOutputView.Current;
+                AudioOutput output = AudioOutput.Current;
                 if (output == null && !missingWarned)
                 {
                     missingWarned = true;
-                    Debug.LogWarning("[T2A Audio] No AudioOutputView in the scene; sounds are skipped.");
+                    Debug.LogWarning("[T2A Audio] No AudioOutput in the scene; sounds are skipped.");
                 }
 
                 return output;

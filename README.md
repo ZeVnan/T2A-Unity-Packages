@@ -12,7 +12,7 @@ Unity packages by T2A, one folder per package. Each package has its own version,
 Add a package to your project's `Packages/manifest.json`, pinned to a release tag:
 
 ```json
-"com.t2a.audio": "https://github.com/ZeVnan/T2A-Unity-Packages.git?path=/com.t2a.audio#com.t2a.audio/1.0.0",
+"com.t2a.audio": "https://github.com/ZeVnan/T2A-Unity-Packages.git?path=/com.t2a.audio#com.t2a.audio/1.1.0",
 "com.t2a.build-versioning": "https://github.com/ZeVnan/T2A-Unity-Packages.git?path=/com.t2a.build-versioning#com.t2a.build-versioning/1.0.0"
 ```
 

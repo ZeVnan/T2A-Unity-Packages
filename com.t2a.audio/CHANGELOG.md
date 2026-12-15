@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.0] - 2026-12-15
+
+### Changed
+- Renamed `AudioOutputView` to `AudioOutput`: it owns the source pool and every playing instance, not a view. Subclasses and `AudioOutputView.Current` calls need the new name; scene and prefab references keep working (same script GUID).
+
 ## [1.0.0] - 2026-12-14
 
 ### Added

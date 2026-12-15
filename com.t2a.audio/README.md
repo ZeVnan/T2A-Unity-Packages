@@ -20,7 +20,7 @@ musicSlot.Set(battleMusic);                               // crossfade in a Soun
    - one **Audio Channel** per volume slider (Master, Music, SFX, ...);
    - one **Audio Layer** per sound category, with its mixer group, channel, voice cap and the layers it ducks;
    - one **Audio Mix Settings** that lists the layers and the Master channel.
-3. **Add the root.** Put an `AudioOutputView` (or your own subclass) on a GameObject in your first scene and assign the settings. It survives scene loads. Add an `AudioDebugView` next to it for the on-screen overlay.
+3. **Add the root.** Put an `AudioOutput` (or your own subclass) on a GameObject in your first scene and assign the settings. It survives scene loads. Add an `AudioDebugView` next to it for the on-screen overlay.
 4. **Author events.** Create a **Sound Definition** per event: its layer, its tracks (any audio file or Audio Random Container), one-shot / loop / playlist, fades, volume and pitch range, 3D distances, priority and instance cap.
 5. **Play.** Call `SoundPlayer` from code, put a `SoundEmitter` on an object, or add `SoundAnimationEvents` and trigger one-shots from Animation Events.
 6. **Check.** `Tools > T2A > Audio > Validate Sound Definitions`; at runtime `Window > T2A > Audio Monitor`.

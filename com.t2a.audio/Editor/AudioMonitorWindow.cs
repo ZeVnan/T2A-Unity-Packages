@@ -27,7 +27,7 @@ namespace T2A.Audio
 
         private void OnEnable()
         {
-            PackageInfo package = PackageInfo.FindForAssembly(typeof(AudioOutputView).Assembly);
+            PackageInfo package = PackageInfo.FindForAssembly(typeof(AudioOutput).Assembly);
             packageVersion = package != null ? package.version : "?";
         }
 
@@ -42,10 +42,10 @@ namespace T2A.Audio
         private void OnGUI()
         {
             EditorGUILayout.LabelField($"T2A Audio {packageVersion}", EditorStyles.miniLabel);
-            AudioOutputView output = AudioOutputView.Current;
+            AudioOutput output = AudioOutput.Current;
             if (!Application.isPlaying || output == null)
             {
-                EditorGUILayout.HelpBox("Enter Play Mode with an AudioOutputView in the scene.", MessageType.Info);
+                EditorGUILayout.HelpBox("Enter Play Mode with an AudioOutput in the scene.", MessageType.Info);
                 return;
             }
 
@@ -57,7 +57,7 @@ namespace T2A.Audio
 
         #region Summary and layers
 
-        private static void DrawSummary(AudioOutputView output)
+        private static void DrawSummary(AudioOutput output)
         {
             int budget = output.Settings.VoiceBudget;
             int used = output.RealVoiceCount;
@@ -66,7 +66,7 @@ namespace T2A.Audio
             EditorGUILayout.LabelField($"Instances {output.Instances.Count}   Steals/s {output.StealsPerSecond}   Rejects/s {output.RejectsPerSecond}");
         }
 
-        private static void DrawLayers(AudioOutputView output)
+        private static void DrawLayers(AudioOutput output)
         {
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Layers", EditorStyles.boldLabel);
@@ -129,7 +129,7 @@ namespace T2A.Audio
 
         #region Instances
 
-        private void DrawInstances(AudioOutputView output)
+        private void DrawInstances(AudioOutput output)
         {
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Instances", EditorStyles.boldLabel);
@@ -168,7 +168,7 @@ namespace T2A.Audio
 
         #region Event log
 
-        private void DrawEvents(AudioOutputView output)
+        private void DrawEvents(AudioOutput output)
         {
             EditorGUILayout.Space();
             using (new EditorGUILayout.HorizontalScope())
