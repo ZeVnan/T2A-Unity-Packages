@@ -1,6 +1,6 @@
 # T2A Build Versioning — User Manual
 
-This manual is for anyone setting the package up or building with it. You don't need the design document (`build-versioning.md`) to use the package.
+This manual is for anyone setting the package up or building with it.
 
 ---
 
