@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] - 2026-12-16
+
+### Fixed
+- `SoundSlot.Set` no longer retries an event that has no tracks on every call; it is tried once until another event is set. A bed or music slot driven each frame with an empty definition used to fill the event log with rejects.
+
 ## [1.1.0] - 2026-12-15
 
 ### Changed

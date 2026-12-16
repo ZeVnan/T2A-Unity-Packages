@@ -273,6 +273,22 @@ namespace T2A.Audio
         }
 
         [Test]
+        public void SoundSlot_EventWithNoTracksIsTriedOnce()
+        {
+            SoundDefinition empty = Make<SoundDefinition>("SD_Empty");
+            empty.ConfigureForTests(musicLayer, new AudioResource[0], SoundPlayback.Loop, 1, 30f, SoundPriority.Normal);
+            var slot = new SoundSlot("Ambience");
+
+            slot.Set(empty);
+            int rejects = output.EventLog.Count;
+            slot.Set(empty);
+            slot.Set(empty);
+
+            Assert.AreEqual(empty, slot.Current);
+            Assert.AreEqual(rejects, output.EventLog.Count);
+        }
+
+        [Test]
         public void VolumeSlider_FollowsTheLoudnessCurve()
         {
             AudioVolumeState.SetVolume(channel, 0.5f);

@@ -1,6 +1,6 @@
 # T2A Audio — Manual
 
-Version 1.1.0. Namespace `T2A.Audio`. Runtime assembly `T2A.Audio`, editor assembly `T2A.Audio.Editor`.
+Version 1.1.1. Namespace `T2A.Audio`. Runtime assembly `T2A.Audio`, editor assembly `T2A.Audio.Editor`.
 
 ## 1. Concepts
 
@@ -105,6 +105,8 @@ music.Set(battleMusic);   // no-op
 music.SetVolume(0.5f);    // kept for later events too
 music.Stop();
 ```
+
+Setting the same event again is safe every frame: it restarts only an event that ended, and an event with no tracks yet is tried once.
 
 ### Animation events
 
