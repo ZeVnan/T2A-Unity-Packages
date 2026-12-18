@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.0] - 2026-12-18
+
+### Changed
+- Store build numbers per platform: an Android build raises only the Android version code, an iOS build only the iOS build number, each counted from that platform's own builds; other platforms (PC) leave both untouched.
+
 ## [1.0.0] - 2026-11-26
 
 ### Added

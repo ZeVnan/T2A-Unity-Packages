@@ -62,7 +62,7 @@ namespace T2A.BuildVersioning
                 throw new BuildFailedException($"{LogPrefix} {decision.BlockMessage}");
             }
 
-            PlayerVersionWriter.ApplyBuildVersion(profile, decision.Version);
+            PlayerVersionWriter.ApplyBuildVersion(profile, decision.Version, report.summary.platform);
             pendingDecision = decision;
             pendingSnapshot = snapshot;
             pendingStartedAt = DateTime.UtcNow;

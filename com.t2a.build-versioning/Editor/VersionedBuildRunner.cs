@@ -97,7 +97,7 @@ namespace T2A.BuildVersioning
             IsRunning = true;
             try
             {
-                PlayerVersionWriter.ApplyBuildVersion(profile, decision.Version);
+                PlayerVersionWriter.ApplyBuildVersion(profile, decision.Version, target);
                 Debug.Log($"{LogPrefix} Building {decision.Version} ({decision.Describe()})");
                 report = BuildPipeline.BuildPlayer(options);
             }

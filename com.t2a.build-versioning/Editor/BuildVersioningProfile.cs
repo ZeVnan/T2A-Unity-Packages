@@ -61,7 +61,7 @@ namespace T2A.BuildVersioning
         [SerializeField, Tooltip("Keep Player Settings' version at X.Y.Z-editor between builds.")]
         private bool syncEditorVersion = true;
 
-        [SerializeField, Tooltip("Raise the Android version code and iOS build number on every build.")]
+        [SerializeField, Tooltip("An Android build raises the Android version code, an iOS build the iOS build number; other platforms touch neither.")]
         private bool syncPlatformBuildNumbers = true;
 
         #endregion
@@ -88,6 +88,21 @@ namespace T2A.BuildVersioning
         public bool SyncPlatformBuildNumbers => syncPlatformBuildNumbers;
         public IReadOnlyList<BuildRecord> History => history;
         public BuildRecord LastRecord => history.Count > 0 ? history[history.Count - 1] : null;
+
+        // That platform's recorded builds + 1, so each store's number only grows and never moves with other platforms.
+        public int GetNextStoreBuildNumber(BuildTarget target)
+        {
+            string targetName = target.ToString();
+            int count = 0;
+            foreach (BuildRecord record in history)
+            {
+                if (record.target == targetName)
+                {
+                    count++;
+                }
+            }
+            return count + 1;
+        }
 
         public ChannelConfig GetChannel(BuildChannel channel) => channel switch
         {

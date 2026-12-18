@@ -407,7 +407,7 @@ namespace T2A.BuildVersioning
                 string store = selected.target == BuildTarget.Android ? "Android version code" : "iOS build number";
                 EditorGUILayout.BeginHorizontal();
                 GUILayout.Space(64);
-                GUILayout.Label($"{store} for the next build: {profile.History.Count + 1}", EditorStyles.miniLabel);
+                GUILayout.Label($"{store} for the next build: {profile.GetNextStoreBuildNumber(selected.target)}", EditorStyles.miniLabel);
                 EditorGUILayout.EndHorizontal();
             }
 

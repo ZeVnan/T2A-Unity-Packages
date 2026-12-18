@@ -6,15 +6,23 @@ namespace T2A.BuildVersioning
     // exactly these lines (see ProjectSettingsVersionLines).
     public static class PlayerVersionWriter
     {
-        // The version a player build carries, plus store build numbers that only ever grow.
-        public static void ApplyBuildVersion(BuildVersioningProfile profile, BuildVersion version)
+        // The version a player build carries, plus the store build number of the platform being built only.
+        public static void ApplyBuildVersion(BuildVersioningProfile profile, BuildVersion version, BuildTarget target)
         {
             PlayerSettings.bundleVersion = version.ToString();
-            if (profile.SyncPlatformBuildNumbers)
+            if (!profile.SyncPlatformBuildNumbers)
             {
-                int buildNumber = profile.History.Count + 1;
-                PlayerSettings.Android.bundleVersionCode = buildNumber;
-                PlayerSettings.iOS.buildNumber = buildNumber.ToString();
+                return;
+            }
+
+            switch (target)
+            {
+                case BuildTarget.Android:
+                    PlayerSettings.Android.bundleVersionCode = profile.GetNextStoreBuildNumber(target);
+                    break;
+                case BuildTarget.iOS:
+                    PlayerSettings.iOS.buildNumber = profile.GetNextStoreBuildNumber(target).ToString();
+                    break;
             }
         }
 

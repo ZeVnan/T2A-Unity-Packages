@@ -137,7 +137,7 @@ Between builds, Player Settings' version is kept at `X.Y.Z-editor` (the highest 
 
 ### Mobile build numbers
 
-With `syncPlatformBuildNumbers` on, the Android version code and iOS build number become the history's build count, so they only grow and stores accept every upload.
+With `syncPlatformBuildNumbers` on, an Android build sets the Android version code and an iOS build sets the iOS build number, each to that platform's count of recorded builds + 1, so each only grows and its store accepts every upload. A build for any other platform (PC included) leaves both alone, and Android and iOS never move each other's number.
 
 ## 6. Builds started elsewhere
 
